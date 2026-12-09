@@ -516,9 +516,13 @@ with a plain file. git's global config gets the same writes from
 - `mise run stubs` copies a template only when the file doesn't exist, and
   never overwrites. A link into `~/.dotfiles` is the exception: the file was
   linked before it became a stub, so the link is replaced with the template.
-  `install.sh` runs it. `install.sh --backup` first moves each file that
-  differs from its template into `~/.dotfiles-backup/<timestamp>/`. The
-  templates then take its place.
+  `install.sh` runs it. On a first install, `install.sh --backup` first
+  moves each file that differs from its template into
+  `~/.dotfiles-backup/<timestamp>/`. The templates then take its place.
+  Once the stubs are in place, `install.sh` writes
+  `~/.local/state/dotfiles/stubs-installed`. From then on `--backup` leaves
+  stubs alone, since any changes are your edits. Delete that file to have
+  `--backup` move them again.
 - Lines that installers add stay on that machine. Move anything you want everywhere
   into the shared shell code, or into the untracked `~/.localrc` when it's
   machine-specific.

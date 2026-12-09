@@ -38,8 +38,7 @@ The script installs mise, clones this repo to `~/.dotfiles` (or uses the clone
 it runs from), and links `.config/mise/conf.d/dotfiles.toml` into
 `~/.config/mise/conf.d/`. Then it runs
 `mise dotfiles apply`, `mise install`, `vale sync`, `mise run setup` and
-`mise run stubs`. Re-running it is safe without `--backup`. With it, the
-script also moves each stub you've edited away from its template.
+`mise run stubs`. Re-running it is safe, with or without `--backup`.
 
 Every link goes through `~/.dotfiles`. Run from a clone elsewhere, such as
 `/workspace/.dotfiles` on Coder, where a restart resets everything outside
@@ -51,7 +50,8 @@ with its own configs the install stops at `mise dotfiles apply`. Run
 `bash install.sh --backup` to move those files into
 `~/.dotfiles-backup/<timestamp>/` first, at the same path relative to `~`.
 It moves the files that block a link, and each machine-owned file that differs
-from its template in `stubs/`. It also moves the files below. It prints each
+from its template in `stubs/`. It moves those only on a first install: after
+that, changes are your edits. It also moves the files below. It prints each
 file it moves.
 
 Without `--backup`, it warns about these files instead:
