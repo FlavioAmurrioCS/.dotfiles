@@ -7,11 +7,12 @@ allows it.
 
 Pick one. Each needs only `git`, `curl` and `bash`.
 
-Download and run the script, which clones to `~/.dotfiles`:
+Download and run the script, which clones to `~/.dotfiles`. `--backup` moves
+files in the way into `~/.dotfiles-backup/<timestamp>/` (see below):
 
 <!-- rumdl-disable MD013 -->
 ```sh
-curl -fsSL https://raw.githubusercontent.com/FlavioAmurrioCS/.dotfiles/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/FlavioAmurrioCS/.dotfiles/main/install.sh | bash -s -- --backup
 ```
 <!-- rumdl-enable MD013 -->
 
@@ -30,14 +31,15 @@ git clone https://github.com/FlavioAmurrioCS/.dotfiles.git /workspace/.dotfiles
 /workspace/.dotfiles/install.sh
 ```
 
-To pass `--backup` (see below) to the piped script, use
-`curl -fsSL <url> | bash -s -- --backup`.
+To install without moving anything, drop `-s -- --backup` from the piped
+command.
 
 The script installs mise, clones this repo to `~/.dotfiles` (or uses the clone
 it runs from), and links `.config/mise/conf.d/dotfiles.toml` into
 `~/.config/mise/conf.d/`. Then it runs
 `mise dotfiles apply`, `mise install`, `vale sync`, `mise run setup` and
-`mise run stubs`. Re-running it is safe.
+`mise run stubs`. Re-running it is safe without `--backup`. With it, the
+script also moves each stub you've edited away from its template.
 
 Every link goes through `~/.dotfiles`. Run from a clone elsewhere, such as
 `/workspace/.dotfiles` on Coder, where a restart resets everything outside
