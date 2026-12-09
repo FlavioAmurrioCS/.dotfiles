@@ -65,6 +65,12 @@ reads. The untracked `~/.config/git/config` replaced it, so move what you
 need there. `~/.gitconfig` is fine to keep: git reads it last, and it's
 machine-owned too.
 
+The shared git config doesn't set a name or email. Each machine sets its own.
+Before it can move or replace `~/.config/git/config`, the script reads
+`user.name`, `user.email` and `user.signingkey` from that file or from
+`config.local`. It then writes them into the new stub. If git still has no
+email, it prints the `git config --global` commands to set one.
+
 ## How it works
 
 - Each config is at the same path in the repo as in `~`:

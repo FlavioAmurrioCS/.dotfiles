@@ -406,7 +406,10 @@ Pattern: an untracked stub from `stubs/` that includes a tracked fragment.
   `~/.config/git/dotfiles.gitconfig`, holds the settings every machine
   shares. `~/.config/git/config` is a stub (see [Stubs](#stubs)) whose
   first section includes it, so global writes go to the stub and win over the
-  shared keys. `~/.gitconfig` is allowed, and is machine-owned too.
+  shared keys. `~/.gitconfig` is allowed, and is machine-owned too. The
+  shared file doesn't set a name or email, and its `user.useConfigOnly`
+  makes git refuse to commit without them. Each machine sets its identity in
+  the stub or `~/.gitconfig`, and `install.sh` keeps one it finds there.
   `.config/git/ignore` is linked like any other config.
 - **Check:** `git config --global --includes --list --show-origin`. With
   `--global`, git follows includes only when given `--includes`, so a tool
