@@ -57,6 +57,25 @@ backup_stubs() {
     done
 }
 
+# Print a git key from the machine's own config: ~/.config/git/config if it's
+# a real file (a link is the old shared config), else the config.local it
+# replaced. Prints nothing if neither has it.
+machine_git() {
+    local f
+    for f in "${HOME}/.config/git/config" "${HOME}/.config/git/config.local"; do
+        if [[ -f "${f}" && ! -L "${f}" ]] && git config --file "${f}" --get "$1"; then return; fi
+    done
+}
+
+# Set a git key in the stub, unless it's empty or the stub already has one.
+restore_git() {
+    local stub="${HOME}/.config/git/config"
+    if [[ -n "$2" ]] && ! git config --file "${stub}" --get "$1" >/dev/null; then
+        git config --file "${stub}" "$1" "$2"
+        echo "kept $1 in ~/.config/git/config"
+    fi
+}
+
 # zsh skips these once ~/.zshenv sets ZDOTDIR.
 backup_shadowing() {
     local f
@@ -92,6 +111,11 @@ mapping="${HOME}/.config/mise/conf.d/dotfiles.toml"
 if ((BACKUP)) && [[ -e "${mapping}" && ! -L "${mapping}" ]]; then backup "${mapping}"; fi
 ln -sfn "${DOTFILES}/.config/mise/conf.d/dotfiles.toml" "${mapping}"
 
+# --backup and `mise run stubs` can replace git's config, so read the identity first.
+git_name="$(machine_git user.name)"
+git_email="$(machine_git user.email)"
+git_signingkey="$(machine_git user.signingkey)"
+
 mise trust "${DOTFILES}"
 if ((BACKUP)); then
     backup_dotfiles
@@ -105,6 +129,9 @@ mise -C "${DOTFILES}" install
 (cd "${DOTFILES}" && mise exec -- vale sync)
 mise -C "${DOTFILES}" run setup
 mise -C "${DOTFILES}" run stubs
+restore_git user.name "${git_name}"
+restore_git user.email "${git_email}"
+restore_git user.signingkey "${git_signingkey}"
 
 # ~/.zshenv sets ZDOTDIR=~/.config/zsh, so zsh no longer reads these from ~.
 for f in .zshrc .zprofile .zlogin .zlogout; do
@@ -114,11 +141,15 @@ for f in .zshrc .zprofile .zlogin .zlogout; do
 done
 # The git stub, ~/.config/git/config, replaced config.local and doesn't read it.
 if [[ -e "${HOME}/.config/git/config.local" ]]; then
-    echo "warning: git no longer reads ~/.config/git/config.local; move what you need into ~/.config/git/config" >&2
+    echo "warning: git no longer reads ~/.config/git/config.local; move the rest of what you need into ~/.config/git/config" >&2
 fi
 # `mise run stubs` keeps a git config the machine already had, without the include.
 if ! git config --file "${HOME}/.config/git/config" --get-all include.path 2>/dev/null | grep -q 'dotfiles\.gitconfig$'; then
     echo "warning: ~/.config/git/config doesn't include ~/.config/git/dotfiles.gitconfig; add the [include] from ${DOTFILES}/stubs/.config/git/config" >&2
+fi
+# The shared config has no identity, so each machine sets its own.
+if [[ -z "$(git config --global --includes --get user.email)" ]]; then
+    echo 'warning: git has no identity; run git config --global user.name "Your Name" and git config --global user.email "you@example.com"' >&2
 fi
 
 if [[ -d "${BACKUP_DIR}" ]]; then

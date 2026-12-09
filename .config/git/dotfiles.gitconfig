@@ -8,6 +8,7 @@
 # from stubs/ that includes this file first, so `git config --global` writes
 # there, never here, and its keys win. ~/.gitconfig, if a tool creates one, is
 # read last and wins over both.
+# The identity is per machine, set with `git config --global`.
 
 [alias]
   l = log --relative-date --decorate --graph --abbrev-commit
@@ -41,6 +42,6 @@
   required = true
 [pull]
   rebase = false
+# Refuse to commit without a configured identity instead of guessing one.
 [user]
-  name = Flavio Amurrio
-  email = 25621374+FlavioAmurrioCS@users.noreply.github.com
+  useConfigOnly = true
