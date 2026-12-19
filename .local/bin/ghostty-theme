@@ -35,9 +35,9 @@ choice=$("${ghostty}" +list-themes --plain --path --color="${1:-dark}" |
         --bind "focus:execute-silent('$0' --apply {2})" \
         --preview 'for i in $(seq 0 15); do printf "\033[38;5;%sm Color %s\033[0m\n" $i $i; done' \
         --preview-window right,20) || {
-    reset
-    exit 1
-}
+        reset
+        exit 1
+    }
 
 name=${choice%%$'\t'*}
 reset
