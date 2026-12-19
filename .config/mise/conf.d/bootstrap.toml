@@ -11,20 +11,21 @@
 [bootstrap.brew]
 adopt = true
 
+# Casks are macOS-only; elsewhere mise fails on them unless `os` skips them.
 # mise won't move an app already installed elsewhere.
 [bootstrap.packages]
-"brew-cask:docker-desktop" = { appdir = "~/Applications" }
-"brew-cask:ghostty" = { appdir = "~/Applications" }
-"brew-cask:rectangle" = { appdir = "~/Applications" }
-"brew-cask:rex-app" = { appdir = "~/Applications" }
-"brew-cask:visual-studio-code" = { appdir = "~/Applications" }
+"brew-cask:docker-desktop" = { os = "macos", appdir = "~/Applications" }
+"brew-cask:ghostty" = { os = "macos", appdir = "~/Applications" }
+"brew-cask:rectangle" = { os = "macos", appdir = "~/Applications" }
+"brew-cask:rex-app" = { os = "macos", appdir = "~/Applications" }
+"brew-cask:visual-studio-code" = { os = "macos", appdir = "~/Applications" }
 "brew:bash" = { os = "macos" }  # current bash; macOS ships 3.2
 
-"brew-cask:firefox" = { appdir = "~/Applications", env = "personal" }
-"brew-cask:google-chrome" = { appdir = "~/Applications", env = "personal" }
-"brew-cask:microsoft-edge" = { appdir = "~/Applications", env = "personal" }
-"brew-cask:parallels" = { appdir = "/Applications", env = "personal" }  # its setup needs sudo and /Applications
-"brew-cask:vlc" = { appdir = "~/Applications", env = "personal" }
+"brew-cask:firefox" = { os = "macos", appdir = "~/Applications", env = "personal" }
+"brew-cask:google-chrome" = { os = "macos", appdir = "~/Applications", env = "personal" }
+"brew-cask:microsoft-edge" = { os = "macos", appdir = "~/Applications", env = "personal" }
+"brew-cask:parallels" = { os = "macos", appdir = "/Applications", env = "personal" }  # its setup needs sudo and /Applications
+"brew-cask:vlc" = { os = "macos", appdir = "~/Applications", env = "personal" }
 
 # Rectangle's keys are documented in its TerminalCommands.md. Only choices
 # that differ from its defaults; quit Rectangle before applying.
