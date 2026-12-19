@@ -572,10 +572,10 @@ if [ "${__DEV_SH_IS_SOURCED__}" = 'true' ]; then
     # Rex has no shell integration. Over ssh, the local terminal gets the
     # remote folder, which Rex's open_in_vscode action opens with Remote-SSH.
     # TERM_PROGRAM doesn't cross ssh, so any ssh login reports.
+    # Sent at every prompt, not only when PWD changes: a terminal reset
+    # (`reset`, `tput reset`) makes Rex forget the folder.
     # Control bytes are dropped so a folder name can't end the sequence early.
     __dev_sh_report_cwd() {
-        [ "${__DEV_SH_LAST_CWD:-}" = "${PWD}" ] && return 0
-        __DEV_SH_LAST_CWD=${PWD}
         local host=${HOSTNAME:-${HOST:-}}
         builtin printf '\e]7;kitty-shell-cwd://%s%s\a' "${host//[[:cntrl:]]/}" "${PWD//[[:cntrl:]]/}"
     }
