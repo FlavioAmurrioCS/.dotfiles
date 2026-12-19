@@ -249,7 +249,7 @@ _select_project() {
 ,nooutput() { "${@}" >/dev/null 2>&1; }
 ,cache_clear() { ,nooutput rm -rf "${HOME}/.cache/dev.sh"; }
 ,uniq() { awk '!x[$0]++' "${@}"; }
-grep() { command grep --color=auto --line-buffered "${@}"; }
+grep() { command grep --color=auto "${@}"; }
 
 ,cache() {
     if [ -n "${NO_CACHE}" ]; then
