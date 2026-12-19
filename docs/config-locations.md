@@ -57,8 +57,14 @@ Pattern: a directory with a main file and `conf.d/` fragments.
   task.
 - **This repo:** `.config/mise/conf.d/*.toml` serves the repo and, once
   linked, the user config. `conf.d/tools.toml` lists only the tools every
-  machine gets. The linters are in the root `mise.toml`, which applies to this
-  repo alone.
+  machine gets, and `conf.d/bootstrap.toml` the packages, macOS
+  preferences and login shell `mise bootstrap` sets up. The linters are in the
+  root `mise.toml`, which applies to this repo alone.
+- **Per machine:** `~/.config/mise/miserc.local.toml` is a stub (see
+  [Stubs](#stubs)) that picks this machine's config environments. Its `env`
+  list starts empty. `env = ["personal"]` adds the casks tagged
+  `env = "personal"` in `bootstrap.toml`, and `mise -E personal bootstrap` adds
+  them for one run.
 - **Writes:** `mise use -g` and `mise settings set` write to
   `~/.config/mise/config.toml`. It stays untracked, for tools and settings on
   one machine.
@@ -344,6 +350,10 @@ Pattern: one symlink for a whole directory whose files are all tracked here.
   Settings are only Resume Rules for now. There are no type definitions or
   schema.
 - **Self-writing:** none. Rex only reads the file, and doesn't watch it.
+  The app's own settings, such as themes and tab layout, live in the
+  `com.superlogical.rex` defaults domain instead. Rex doesn't document those
+  keys. `.config/mise/conf.d/bootstrap.toml` sets a few appearance ones
+  through `mise bootstrap`.
 - **This repo:** `.config/rex/`, linked whole to `~/.config/rex`, so files
   that `init.lua` loads with `require` are tracked here too. `init.lua` has
   only the Location header for now.
@@ -490,6 +500,8 @@ with a plain file. git's global config gets the same writes from
 
 - `stubs/.config/git/config` includes the tracked
   `~/.config/git/dotfiles.gitconfig` (see [git](#git)).
+- `stubs/.config/mise/miserc.local.toml` selects mise's config environments
+  for the machine (see [mise](#mise)).
 - `stubs/` holds a template for each: `.bash_profile` (sources `.bashrc`),
   `.bashrc`, `.profile`, `.config/zsh/.zprofile` and `.config/zsh/.zshrc`.
   Each sources the shared shell code, `.config/shell/dev.sh`, which is linked

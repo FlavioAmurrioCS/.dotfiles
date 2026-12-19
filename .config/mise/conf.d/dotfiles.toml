@@ -14,6 +14,7 @@
 "~/.config/ghostty/themes" = { source = "~/.dotfiles/.config/ghostty/themes" }
 "~/.config/git/dotfiles.gitconfig" = { source = "~/.dotfiles/.config/git/dotfiles.gitconfig" }
 "~/.config/git/ignore" = { source = "~/.dotfiles/.config/git/ignore" }
+"~/.config/mise/conf.d/bootstrap.toml" = { source = "~/.dotfiles/.config/mise/conf.d/bootstrap.toml" }
 "~/.config/mise/conf.d/dotfiles.toml" = { source = "~/.dotfiles/.config/mise/conf.d/dotfiles.toml" }
 "~/.config/mise/conf.d/tools.toml" = { source = "~/.dotfiles/.config/mise/conf.d/tools.toml" }
 "~/.config/nvim" = { source = "~/.dotfiles/.config/nvim" }
