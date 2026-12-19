@@ -125,8 +125,11 @@ fi
 mise dotfiles apply --yes
 mise -C "${DOTFILES}" install
 # Download vale packages: from ~ for the user config, from the repo for its own.
-(cd "${HOME}" && mise -C "${DOTFILES}" exec -- vale sync)
-(cd "${DOTFILES}" && mise exec -- vale sync)
+# `--if-needed` (vale 3.30+) skips a sync whose Packages haven't changed. The
+# lint pin in mise.toml is older, and the packages it reads are the same.
+vale_sync=(exec vale@3.32.0 -- vale sync --if-needed)
+(cd "${HOME}" && mise -C "${DOTFILES}" "${vale_sync[@]}")
+(cd "${DOTFILES}" && mise "${vale_sync[@]}")
 mise -C "${DOTFILES}" run setup
 mise -C "${DOTFILES}" run stubs
 restore_git user.name "${git_name}"
