@@ -132,7 +132,7 @@ local Exec = {}
 ---@param opts? Rex.ExecOpts
 ---@return Rex.ExecHandle|nil, string?
 function Exec.start(argv, opts) end
----Runs a command on the session's host, in a hidden terminal.
+---Runs a command on the session's host, in a hidden terminal. Not in Rex 1.0.1: nil there.
 ---@param argv string[]
 ---@param opts? Rex.SessionExecOpts
 ---@return Rex.SessionExecResult|nil, string?
