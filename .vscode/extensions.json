@@ -8,6 +8,7 @@
     "foxundermoon.shell-format",
     "timonwong.shellcheck",
     "tombi-toml.tombi",
-    "chrischinchilla.vale-vscode"
+    "chrischinchilla.vale-vscode",
+    "sumneko.lua"
   ]
 }

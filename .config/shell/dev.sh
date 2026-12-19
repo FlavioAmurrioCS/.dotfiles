@@ -569,12 +569,18 @@ if [ "${__DEV_SH_IS_SOURCED__}" = 'true' ]; then
 
     # OSC 7 tells the terminal the shell's folder, which new panes start in.
     # cmux's shell integration sends it, but it's off for its ~1s first prompt.
+    # Rex has no shell integration. Over ssh, the local terminal gets the
+    # remote folder, which Rex's open_in_vscode action opens with Remote-SSH.
+    # TERM_PROGRAM doesn't cross ssh, so any ssh login reports.
+    # Sent at every prompt, not only when PWD changes: a terminal reset
+    # (`reset`, `tput reset`) makes Rex forget the folder.
     # Control bytes are dropped so a folder name can't end the sequence early.
     __dev_sh_report_cwd() {
-        [ "${__DEV_SH_LAST_CWD:-}" = "${PWD}" ] && return 0
-        __DEV_SH_LAST_CWD=${PWD}
         local host=${HOSTNAME:-${HOST:-}}
         builtin printf '\e]7;kitty-shell-cwd://%s%s\a' "${host//[[:cntrl:]]/}" "${PWD//[[:cntrl:]]/}"
+    }
+    __dev_sh_wants_cwd_report() {
+        [ -n "${CMUX_WORKSPACE_ID:-}" ] || [ "${TERM_PROGRAM:-}" = rex ] || [ -n "${SSH_CONNECTION:-}" ]
     }
 
     case "${__DEV_SH_CURRENT_SHELL__}" in
@@ -604,7 +610,7 @@ if [ "${__DEV_SH_IS_SOURCED__}" = 'true' ]; then
                 *";_bash_history_sync;"*) ;;
                 *) PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND};}_bash_history_sync" ;;
             esac
-            if [ -n "${CMUX_WORKSPACE_ID:-}" ]; then
+            if __dev_sh_wants_cwd_report; then
                 case ";${PROMPT_COMMAND};" in
                     *";__dev_sh_report_cwd;"*) ;;
                     *) PROMPT_COMMAND="${PROMPT_COMMAND};__dev_sh_report_cwd" ;;
@@ -690,7 +696,7 @@ if [ "${__DEV_SH_IS_SOURCED__}" = 'true' ]; then
             bindkey -M emacs '^R' __dev_sh_fzf_history
             bindkey -M vicmd '^R' __dev_sh_fzf_history
             bindkey -M viins '^R' __dev_sh_fzf_history
-            if [ -n "${CMUX_WORKSPACE_ID:-}" ]; then
+            if __dev_sh_wants_cwd_report; then
                 eval 'precmd_functions=(${precmd_functions:#__dev_sh_report_cwd} __dev_sh_report_cwd)'
             fi
             ;;
