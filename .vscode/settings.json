@@ -22,6 +22,12 @@
   },
   // The ty extension provides the language server, so turn off Pylance's.
   "python.languageServer": "None",
+  // Rex's init.lua is Lua 5.1 with a global `rex` table; .vscode/lua/rex.lua
+  // types it for the Lua extension (Rex ships no stubs).
+  "Lua.runtime.version": "Lua 5.1",
+  "Lua.runtime.path": ["?.lua", "?/init.lua"],
+  "Lua.workspace.library": ["${workspaceFolder}/.vscode/lua"],
+  "Lua.workspace.ignoreDir": ["archive"],
   // Config files VS Code doesn't recognise by name (also see .gitattributes).
   "files.associations": {
     "shellcheckrc": "properties",
