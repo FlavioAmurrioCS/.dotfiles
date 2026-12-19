@@ -5,18 +5,13 @@
 # Location Repo: ./.config/mise/conf.d/bootstrap.toml
 # Location Check: mise bootstrap status
 ################################################################################
-# What `mise bootstrap` sets up on every machine: packages, macOS
-# preferences and the login shell. It skips a package manager the machine
-# doesn't have, such as brew-cask on Linux, and macOS preferences off a Mac.
+# What `mise bootstrap` sets up on every machine.
 
-# Take over an app already installed by hand, if it's identical to the
-# download. Otherwise mise refuses to replace it.
+# Take over apps already installed by hand.
 [bootstrap.brew]
 adopt = true
 
-# Formulae go in /opt/homebrew, which mise creates with sudo if it's missing.
-# Casks go in ~/Applications, which needs no sudo. mise doesn't move an app
-# that's already installed elsewhere, such as in /Applications.
+# mise won't move an app already installed elsewhere.
 [bootstrap.packages]
 "brew-cask:docker-desktop" = { appdir = "~/Applications" }
 "brew-cask:ghostty" = { appdir = "~/Applications" }
@@ -25,8 +20,6 @@ adopt = true
 "brew-cask:visual-studio-code" = { appdir = "~/Applications" }
 "brew:bash" = { os = "macos" }  # current bash; macOS ships 3.2
 
-# Only where the personal environment is selected, by env = ["personal"] in
-# ~/.config/mise/miserc.local.toml, or for one run by `mise -E personal bootstrap`.
 "brew-cask:firefox" = { appdir = "~/Applications", env = "personal" }
 "brew-cask:google-chrome" = { appdir = "~/Applications", env = "personal" }
 "brew-cask:microsoft-edge" = { appdir = "~/Applications", env = "personal" }
@@ -39,19 +32,14 @@ adopt = true
 alternateDefaultShortcuts = true  # Rectangle's shortcuts, not Spectacle's
 subsequentExecutionMode = 1  # repeated side actions move to the next display
 
-# Rectangle snaps windows by dragging, so turn off macOS's own tiling (System
-# Settings > Desktop & Dock > Windows). That's what Rectangle's "Disable in
-# macOS" button writes, and with it set Rectangle skips its conflict prompt.
+# Turn off macOS tiling, which conflicts with Rectangle's drag-to-snap.
 [bootstrap.settings.macos.defaults."com.apple.WindowManager"]
 EnableTilingByEdgeDrag = false
 EnableTilingOptionAccelerator = false
 EnableTopTilingByEdgeDrag = false
 
-# Rex doesn't document these keys; they're what Settings writes, from
-# `defaults read com.superlogical.rex`. They may change in an update. Keep to
-# appearance choices, never state such as window frames or server routes. Quit
-# Rex before `mise bootstrap macos defaults apply`. Move them to
-# ~/.config/rex/init.lua once Rex reads general settings there.
+# Undocumented keys from `defaults read com.superlogical.rex`; appearance only.
+# Quit Rex before applying. Move to ~/.config/rex/init.lua once Rex reads them.
 [bootstrap.settings.macos.defaults."com.superlogical.rex"]
 "Workspace.appearance" = "system"
 "Workspace.lightThemeID" = "merino-light"
@@ -64,15 +52,11 @@ EnableTopTilingByEdgeDrag = false
 [bootstrap.settings.macos.login_items]
 apps = ["~/Applications/Rectangle.app"]
 
-# mise resolves the name after installing packages, so it finds
-# /opt/homebrew/bin/bash on a Mac and the system bash on Linux. Adding it to
-# /etc/shells needs sudo.
+# Adding it to /etc/shells needs sudo.
 [bootstrap.user]
 login_shell = "bash"
 
-# `mise bootstrap` runs this last, every time. `rex skill setup` installs Rex's
-# skill and hooks into the agents it finds, and is safe to rerun. Skipped where
-# Rex isn't installed, such as on Linux.
+# `mise bootstrap` runs this task last, every time.
 [tasks.bootstrap]
 description = "Set up agents to use Rex"
 run = "if command -v rex >/dev/null; then rex skill setup; fi"

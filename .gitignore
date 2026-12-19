@@ -19,4 +19,4 @@ uv.lock
 
 # cmux locks this empty file beside cmux.json on every write and never removes it.
 /.config/cmux/*.cmux-write.lock
-ignored-files/
+        
