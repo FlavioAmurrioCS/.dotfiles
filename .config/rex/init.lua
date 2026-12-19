@@ -10,6 +10,9 @@
 
 local terminal = "com.superlogical.terminal"
 
+-- mise's shims first, for `gh` and `docker`: Rex's own PATH doesn't have them.
+local tool_path = os.getenv("HOME") .. "/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
 -- A path from OSC 7: file:// (percent-encoded) or kitty-shell-cwd:// (raw).
 local function osc7_path(url)
   local path = url:match("^file://[^/]*(/.*)$")
@@ -57,8 +60,104 @@ local function ssh_destination(args)
   return nil, "no destination in: " .. args
 end
 
--- Where the focused terminal is: its directory, and the ssh destination when
--- that directory is on another machine reached by an `ssh` running here.
+local function shell_quote(s)
+  return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+local function hex(s)
+  return (s:gsub(".", function(c)
+    return string.format("%02x", c:byte())
+  end))
+end
+
+-- A remote is a machine or container the terminal is on:
+--   authority     what VS Code calls it in a vscode-remote link
+--   command(...)  the argv that runs a sh script there, with arguments
+
+local function ssh_remote(dest)
+  return {
+    authority = "ssh-remote+" .. dest,
+    command = function(script, ...)
+      local line = "sh -c " .. shell_quote(script) .. " sh"
+      for _, arg in ipairs({ ... }) do
+        line = line .. " " .. shell_quote(arg)
+      end
+      return { "/usr/bin/ssh", "-o", "BatchMode=yes", "-o", "LogLevel=error", dest, line }
+    end,
+  }
+end
+
+local function container_remote(cli, name, authority)
+  return {
+    authority = authority,
+    command = function(script, ...)
+      return { cli, "exec", name, "sh", "-c", script, "sh", ... }
+    end,
+  }
+end
+
+-- The stdout of a command, or nil when it's missing or fails, such as when
+-- its container service isn't running.
+local function output(argv)
+  local r = rex.exec(argv, { env = { PATH = tool_path } })
+  return r and r.ok and r.stdout or nil
+end
+
+-- The container on this Mac that publishes `port`, from Apple's `container`
+-- or Docker. The authorities are the ones the Dev Containers extension makes
+-- when it attaches; Apple's needs its setting
+-- dev.containers.experimentalAppleContainerSupport.
+local function container_on_port(port)
+  local out = output({ "container", "ls", "--format", "json" })
+  for _, c in ipairs(out and rex.json.decode(out) or {}) do
+    local config = c.configuration
+    for _, p in ipairs(config.publishedPorts or {}) do
+      if p.proto == "tcp" and port >= p.hostPort and port < p.hostPort + (p.count or 1) then
+        local id = string.format('{"id":%s,"image":%s}',
+          rex.json.encode(config.id), rex.json.encode(config.image.reference))
+        return container_remote("container", config.id, "apple-container+" .. hex(id))
+      end
+    end
+  end
+
+  out = output({ "docker", "ps", "--filter", "publish=" .. port, "--format", "{{.Names}}" })
+  local name = out and out:match("[^\r\n]+")
+  if name then
+    local context = (output({ "docker", "context", "show" }) or "default"):gsub("%s+$", "")
+    local id = string.format('{"containerName":%s,"settings":{"context":%s}}',
+      rex.json.encode("/" .. name), rex.json.encode(context))
+    return container_remote("docker", name, "attached-container+" .. hex(id))
+  end
+end
+
+-- The remote for the Rex host labelled `label`, from the endpoints `rex hosts`
+-- lists for it: ssh://, or a port on this Mac that a container publishes.
+local function host_remote(label)
+  local out = output({ "rex", "hosts", "--json" })
+  local hosts = out and rex.json.decode(out)
+  for _, entry in ipairs(hosts and hosts.hosts or {}) do
+    if entry.host.label == label then
+      for _, endpoint in ipairs(entry.host.endpoints or {}) do
+        local dest = endpoint:match("^ssh://([^/:]+)")
+        if dest then
+          return ssh_remote(dest)
+        end
+        local host, port = endpoint:match("^http://([^/:]+):(%d+)")
+        if host == "localhost" or host == "127.0.0.1" then
+          local remote = container_on_port(tonumber(port))
+          if remote then
+            return remote
+          end
+        end
+      end
+    end
+  end
+  error("host " .. label .. " has no ssh:// endpoint, and no running container publishes its port")
+end
+
+-- Where the focused terminal is: its directory, and the remote it's on when
+-- that isn't this Mac: the session's Rex host, or the destination of an `ssh`
+-- running here.
 -- A directory reported (OSC 7) by the program now in the foreground wins;
 -- through ssh, that report comes from the remote shell. Otherwise it's the
 -- foreground process's cwd.
@@ -66,12 +165,16 @@ local function terminal_location(ctx)
   local p = rex.block.call(terminal, "process", { block_id = ctx.block_id })
   local fg = p and p.foreground
   if not fg then
-    return nil
+    error("the terminal hasn't reported a directory")
   end
   local r = rex.block.call(terminal, "pwd", { block_id = ctx.block_id })
   local reported = r and r.pwd and r.owner and r.owner.pid == fg.pid and r.owner.name == fg.name
   if fg.name ~= "ssh" then
-    return reported and osc7_path(r.pwd) or fg.cwd
+    local dir = reported and osc7_path(r.pwd) or fg.cwd
+    if not dir then
+      error("the terminal hasn't reported a directory")
+    end
+    return dir, ctx.server and host_remote(ctx.server) or nil
   end
   if not reported then
     error("the remote shell hasn't reported its folder (OSC 7). Press Enter for a new prompt; if that doesn't help, log in again so the shell loads dev.sh")
@@ -84,27 +187,7 @@ local function terminal_location(ctx)
   if not dest then
     error(why)
   end
-  return osc7_path(r.pwd), dest
-end
-
--- The `user@host` to ssh to for the Rex host labelled `label`, from the
--- first ssh:// endpoint `rex hosts` lists for it.
-local function ssh_target(label)
-  local r = rex.exec(
-    { "rex", "hosts", "--json" },
-    { env = { PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" } }
-  )
-  local hosts = r and r.ok and rex.json.decode(r.stdout)
-  for _, entry in ipairs(hosts and hosts.hosts or {}) do
-    if entry.host.label == label then
-      for _, endpoint in ipairs(entry.host.endpoints or {}) do
-        local target = endpoint:match("^ssh://([^/:]+)")
-        if target then
-          return target
-        end
-      end
-    end
-  end
+  return osc7_path(r.pwd), ssh_remote(dest)
 end
 
 rex.action{
@@ -113,24 +196,14 @@ rex.action{
   category = "Terminal",
   keywords = "code editor folder cwd remote ssh",
   run = function(ctx)
-    local dir, target = terminal_location(ctx)
-    if not dir then
-      error("the terminal hasn't reported a directory")
-    end
-    if not target and ctx.server then
-      -- A session on another Rex host.
-      target = ssh_target(ctx.server)
-      if not target then
-        error("no ssh:// endpoint for host " .. ctx.server)
-      end
-    end
+    local dir, remote = terminal_location(ctx)
     local argv
-    if target then
-      -- Opened on that machine by VS Code's Remote-SSH extension.
+    if remote then
+      -- Opened there by VS Code's Remote-SSH or Dev Containers extension.
       local path = dir:gsub("[^%w/._~-]", function(c)
         return string.format("%%%02X", c:byte())
       end)
-      argv = { "/usr/bin/open", "vscode://vscode-remote/ssh-remote+" .. target .. path }
+      argv = { "/usr/bin/open", "vscode://vscode-remote/" .. remote.authority .. path }
     else
       argv = { "/usr/bin/open", "-a", "Visual Studio Code", dir }
     end
@@ -143,13 +216,6 @@ rex.action{
 rex.bind("cmd+shift+o", "open_in_vscode")
 
 -- GitHub ---------------------------------------------------------------------
-
--- mise's shims first, for `gh`: Rex's own PATH doesn't have them.
-local tool_path = os.getenv("HOME") .. "/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
-
-local function shell_quote(s)
-  return "'" .. s:gsub("'", "'\\''") .. "'"
-end
 
 local function url_encode_path(s)
   return (s:gsub("[^%w/._~-]", function(c)
@@ -169,28 +235,12 @@ printf '%s\n%s\n' "$branch" "${upstream#*/}"
 git remote get-url "$remote"
 ]]
 
--- Runs git_info_script in the focused terminal's folder, wherever that is:
--- this Mac, or over ssh on a Rex host or the host an `ssh` in this pane is
--- logged in to. (rex.exec.session would do the Rex host, but Rex 1.0.1
--- doesn't have it.)
+-- Runs git_info_script in the focused terminal's folder, wherever that is.
+-- (rex.exec.session would do a Rex host, but Rex 1.0.1 doesn't have it.)
 local function git_info(ctx)
-  local dir, target = terminal_location(ctx)
-  if not dir then
-    error("the terminal hasn't reported a directory")
-  end
-  if not target and ctx.server then
-    target = ssh_target(ctx.server)
-    if not target then
-      error("no ssh:// endpoint for host " .. ctx.server)
-    end
-  end
-  local r
-  if target then
-    r = rex.exec({ "/usr/bin/ssh", "-o", "BatchMode=yes", "-o", "LogLevel=error", target,
-      "sh -c " .. shell_quote(git_info_script) .. " sh " .. shell_quote(dir) })
-  else
-    r = rex.exec({ "/bin/sh", "-c", git_info_script, "sh", dir }, { env = { PATH = tool_path } })
-  end
+  local dir, remote = terminal_location(ctx)
+  local argv = remote and remote.command(git_info_script, dir) or { "/bin/sh", "-c", git_info_script, "sh", dir }
+  local r = rex.exec(argv, { env = { PATH = tool_path } })
   if not r or not r.ok then
     error("not a git repository with a remote: " .. dir .. "\n" .. (r and r.stderr or ""))
   end

@@ -62,7 +62,8 @@ login_shell = "bash"
 description = "Set up agents to use Rex, and install VS Code extensions"
 run = [
   "if command -v rex >/dev/null; then rex skill setup; fi",
-  # mise has no VS Code backend. Remote-SSH: Rex's open_in_vscode on remote
-  # hosts. Lua: Rex's init.lua (stubs in .vscode/lua). Installed ones are skipped.
-  "if command -v code >/dev/null; then code --install-extension ms-vscode-remote.remote-ssh --install-extension sumneko.lua; fi",
+  # mise has no VS Code backend. Remote-SSH and Dev Containers: Rex's
+  # open_in_vscode on remote hosts and in containers. Lua: Rex's init.lua
+  # (stubs in .vscode/lua). Installed ones are skipped.
+  "if command -v code >/dev/null; then code --install-extension ms-vscode-remote.remote-ssh --install-extension ms-vscode-remote.remote-containers --install-extension sumneko.lua; fi",
 ]
