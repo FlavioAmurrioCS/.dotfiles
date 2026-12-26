@@ -1,0 +1,16 @@
+################################################################################
+# Location Docs: https://github.com/ai-openshell/openshell/blob/main/docs/how-it-works/gateways/configuration.mdx
+# Location User: ~/.config/openshell/gateway.toml
+# Location Repo: none; only the gateway service reads it
+# Location Check: openshell-gateway config preflight
+################################################################################
+[openshell]
+version = 2
+
+# Docker Desktop's host network is its VM, where the default "host" mode can't
+# reach the gateway on the Mac.
+[openshell.drivers.docker]
+supervisor_network_mode = "bridge"
+# Lets sandboxes attach Docker volumes that have the openshell.ai/sandbox-attachable
+# labels. Host folders stay blocked.
+allow_driver_config = true

@@ -1,0 +1,11 @@
+################################################################################
+# Location Docs: https://mise.jdx.dev/configuration.html#configuration-hierarchy
+# Location User: ~/.config/mise/miserc.toml
+# Location Repo: none; mise only reads the user file
+# Location Check: mise config ls && mise -E personal config ls
+################################################################################
+# Settings mise needs before it loads other config. This machine's `env` list
+# is in the untracked miserc.local.toml.
+
+# Load conf.d/<name>.<env>.toml only when <env> is in that list.
+env_conf_d = true

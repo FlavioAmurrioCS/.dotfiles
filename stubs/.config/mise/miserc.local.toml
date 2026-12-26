@@ -1,4 +1,5 @@
 # mise environments for this machine, created once by `mise run stubs` from
 # ~/.dotfiles/stubs. This copy is not tracked: the machine owns it.
-# "personal" adds bootstrap.toml's personal casks and any mise.personal.toml.
+# "personal" adds bootstrap.toml's personal casks, conf.d/*.personal.toml and
+# any mise.personal.toml.
 env = []
