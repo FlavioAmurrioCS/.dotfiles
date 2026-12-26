@@ -130,8 +130,31 @@ local function container_on_port(port)
   end
 end
 
+-- The OpenShell sandbox that `openshell forward` connects `port` to. It's
+-- reached over ssh: `docker exec` would run outside the sandbox's policy. VS
+-- Code needs the sandbox in ~/.ssh/config, where `--editor vscode` adds it. The
+-- entry names one openshell version, so it has to be added again after upgrades.
+local function sandbox_on_port(port)
+  local out = output({ "openshell", "forward", "list", "--output=json" })
+  for _, f in ipairs(out and rex.json.decode(out) or {}) do
+    if f.alive and f.port == port then
+      local wanted = output({ "openshell", "sandbox", "ssh-config", "--workspace=" .. f.workspace, f.sandbox }) or ""
+      local alias, proxy = wanted:match("Host (%S+)"), wanted:match("ProxyCommand ([^\r\n]+)")
+      if not alias or not proxy then
+        error("openshell has no ssh config for sandbox " .. f.sandbox)
+      end
+      local current = output({ "/usr/bin/ssh", "-G", alias }) or ""
+      if not current:find("proxycommand " .. proxy, 1, true) then
+        error("sandbox " .. f.sandbox .. " isn't in ~/.ssh/config, or its entry is out of date. Run: "
+          .. "openshell sandbox connect --workspace=" .. f.workspace .. " " .. f.sandbox .. " --editor vscode")
+      end
+      return ssh_remote(alias)
+    end
+  end
+end
+
 -- The remote for the Rex host labelled `label`, from the endpoints `rex hosts`
--- lists for it: ssh://, or a port on this Mac that a container publishes.
+-- lists for it: ssh://, or a port on this Mac that a sandbox or container has.
 local function host_remote(label)
   local out = output({ "rex", "hosts", "--json" })
   local hosts = out and rex.json.decode(out)
@@ -144,7 +167,7 @@ local function host_remote(label)
         end
         local host, port = endpoint:match("^http://([^/:]+):(%d+)")
         if host == "localhost" or host == "127.0.0.1" then
-          local remote = container_on_port(tonumber(port))
+          local remote = sandbox_on_port(tonumber(port)) or container_on_port(tonumber(port))
           if remote then
             return remote
           end
@@ -152,7 +175,7 @@ local function host_remote(label)
       end
     end
   end
-  error("host " .. label .. " has no ssh:// endpoint, and no running container publishes its port")
+  error("host " .. label .. " has no ssh:// endpoint, and no OpenShell sandbox or running container has its port")
 end
 
 -- Where the focused terminal is: its directory, and the remote it's on when

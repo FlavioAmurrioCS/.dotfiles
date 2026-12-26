@@ -1,0 +1,79 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+################################################################################
+# Location Docs: https://mise.jdx.dev/dev-tools/backends/github.html
+# Location User: ~/.config/mise/conf.d/openshell.personal.toml
+# Location Repo: ./.config/mise/conf.d/openshell.personal.toml
+# Location Check: mise -E personal config ls && mise bootstrap services status
+################################################################################
+# OpenShell, only on machines with the "personal" env (miserc.toml turns that
+# on). Replaces its install.sh, which needs Homebrew on macOS.
+#
+# Once the gateway runs, register it with the CLI (once per machine):
+#   openshell gateway add https://localhost:17670 --local --name openshell
+# After an upgrade, restart it on macOS:
+#   launchctl kickstart -k gui/$(id -u)/dev.mise.openshell-gateway
+
+# Pinned: 0.1.13 stopped publishing the compute drivers, and without one the
+# gateway won't start. Unpin once ai-openshell/desktop releases them. Keep all
+# four on one version.
+#
+# One release holds every binary, so each needs its own name and asset.
+[tool_alias]
+openshell = "github:ai-openshell/openshell"
+openshell-driver-docker = "github:ai-openshell/openshell"
+openshell-gateway = "github:ai-openshell/openshell"
+openshell-prover = "github:ai-openshell/openshell"
+
+[tools.openshell]
+version = "0.1.12"
+os = ["macos/arm64", "linux"]
+
+[tools.openshell.platforms]
+macos-arm64 = { asset_pattern = "openshell-aarch64-apple-darwin.tar.gz" }
+linux-arm64 = { asset_pattern = "openshell-aarch64-unknown-linux-musl.tar.gz" }
+linux-x64 = { asset_pattern = "openshell-x86_64-unknown-linux-musl.tar.gz" }
+
+[tools.openshell-driver-docker]
+version = "0.1.12"
+os = ["macos/arm64", "linux"]
+# The gateway looks for drivers in this directory.
+postinstall = 'mkdir -p ~/.local/libexec/openshell && ln -sfn "$MISE_TOOL_INSTALL_PATH/openshell-driver-docker" ~/.local/libexec/openshell/openshell-driver-docker'
+
+[tools.openshell-driver-docker.platforms]
+macos-arm64 = { asset_pattern = "openshell-driver-docker-aarch64-apple-darwin.tar.gz" }
+linux-arm64 = { asset_pattern = "openshell-driver-docker-aarch64-unknown-linux-gnu.tar.gz" }
+linux-x64 = { asset_pattern = "openshell-driver-docker-x86_64-unknown-linux-gnu.tar.gz" }
+
+[tools.openshell-gateway]
+version = "0.1.12"
+os = ["macos/arm64", "linux"]
+# Keeps certificates that already exist, so it's safe on every upgrade.
+postinstall = "openshell-gateway generate-certs --output-dir ~/.local/state/openshell/tls --server-san host.openshell.internal"
+
+[tools.openshell-gateway.platforms]
+macos-arm64 = { asset_pattern = "openshell-gateway-aarch64-apple-darwin.tar.gz" }
+linux-arm64 = { asset_pattern = "openshell-gateway-aarch64-unknown-linux-gnu.tar.gz" }
+linux-x64 = { asset_pattern = "openshell-gateway-x86_64-unknown-linux-gnu.tar.gz" }
+
+[tools.openshell-prover]
+version = "0.1.12"
+os = ["macos/arm64", "linux"]
+
+[tools.openshell-prover.platforms]
+macos-arm64 = { asset_pattern = "openshell-prover-aarch64-apple-darwin.tar.gz" }
+linux-arm64 = { asset_pattern = "openshell-prover-aarch64-unknown-linux-musl.tar.gz" }
+linux-x64 = { asset_pattern = "openshell-prover-x86_64-unknown-linux-musl.tar.gz" }
+
+# Listens on https://localhost:17670 from login.
+[bootstrap.services.openshell-gateway]
+scope = "user"
+description = "OpenShell gateway"
+command = "~/.local/share/mise/shims/openshell-gateway"
+requires_tools = true
+
+# Here, not in dotfiles.toml, so it's only on "personal" machines. macOS only:
+# it's for Docker Desktop. Copied because the gateway rejects symlinks.
+[dotfiles.openshell-gateway-macos]
+source = "~/.dotfiles/.config/openshell/gateway.toml"
+mode = "copy"
+variants = [{ os = "macos", target = "~/.config/openshell/gateway.toml" }]
