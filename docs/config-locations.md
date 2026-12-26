@@ -65,6 +65,12 @@ Pattern: a directory with a main file and `conf.d/` fragments.
   list starts empty. `env = ["personal"]` adds the casks tagged
   `env = "personal"` in `bootstrap.toml`, and `mise -E personal bootstrap` adds
   them for one run.
+- **Per environment:** the tracked `~/.config/mise/miserc.toml` sets
+  `env_conf_d = true`, so `conf.d/<name>.<env>.toml` loads only in that
+  environment. `conf.d/openshell.personal.toml` uses it, because `[tools]` and
+  services ignore the `env` key that packages accept. mise reads this setting
+  from the user file only. Until `mise dot apply` links it, the fragment loads
+  everywhere, with a deprecation warning.
 - **Writes:** `mise use -g` and `mise settings set` write to
   `~/.config/mise/config.toml`. It stays untracked, for tools and settings on
   one machine.
