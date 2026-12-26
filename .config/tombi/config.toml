@@ -7,10 +7,14 @@
 ################################################################################
 
 [files]
-exclude = ["uv.lock", "mise.lock"]
+exclude = ["uv.lock", "mise.lock", ".config/mise/locks/**/uv.lock"]
 
 [lint.rules]
 tables-out-of-order = "off"
 
 [schema]
 strict = false
+
+[schema.format.rules]
+array-values-order.enabled = false
+table-keys-order.enabled = false
