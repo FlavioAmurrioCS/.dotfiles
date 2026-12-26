@@ -39,7 +39,7 @@ EnableTilingByEdgeDrag = false
 EnableTilingOptionAccelerator = false
 EnableTopTilingByEdgeDrag = false
 
-# Undocumented keys from `defaults read com.superlogical.rex`; appearance only.
+# Undocumented keys from `defaults read com.superlogical.rex`.
 # Quit Rex before applying. Move to ~/.config/rex/init.lua once Rex reads them.
 [bootstrap.settings.macos.defaults."com.superlogical.rex"]
 "Workspace.appearance" = "system"
@@ -48,6 +48,8 @@ EnableTopTilingByEdgeDrag = false
 "Workspace.tabStyle" = "vertical"
 "Workspace.sidebarPosition" = "left"
 "Workspace.tabBarEdge" = "bottom"
+# Confirm Before Closing: always ask, so a stray cmd+w doesn't close a tab.
+"Workspace.closeConfirmationMode" = "always"
 
 # Additive: apps that add themselves stay listed.
 [bootstrap.settings.macos.login_items]
