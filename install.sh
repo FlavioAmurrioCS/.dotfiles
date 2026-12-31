@@ -5,6 +5,9 @@ DOTFILES="${DOTFILES:-${HOME}/.dotfiles}"
 REPO_URL="${REPO_URL:-https://github.com/FlavioAmurrioCS/.dotfiles.git}"
 BACKUP=0
 BACKUP_DIR="${HOME}/.dotfiles-backup/$(date +%Y-%m-%d-%H%M%S)"
+# Written once `mise run stubs` has run. After that, a stub that differs from
+# its template holds this machine's edits, so --backup leaves it alone.
+STUBS_MARKER="${HOME}/.local/state/dotfiles/stubs-installed"
 
 for arg in "$@"; do
     case "${arg}" in
@@ -119,7 +122,11 @@ git_signingkey="$(machine_git user.signingkey)"
 mise trust "${DOTFILES}"
 if ((BACKUP)); then
     backup_dotfiles
-    backup_stubs
+    if [[ -e "${STUBS_MARKER}" ]]; then
+        echo "kept stubs: an earlier run installed them, so changes are your edits"
+    else
+        backup_stubs
+    fi
     backup_shadowing
 fi
 mise dotfiles apply --yes
@@ -132,6 +139,8 @@ vale_sync=(exec vale@3.32.0 -- vale sync --if-needed)
 (cd "${DOTFILES}" && mise "${vale_sync[@]}")
 mise -C "${DOTFILES}" run setup
 mise -C "${DOTFILES}" run stubs
+mkdir -p "$(dirname "${STUBS_MARKER}")"
+touch "${STUBS_MARKER}"
 restore_git user.name "${git_name}"
 restore_git user.email "${git_email}"
 restore_git user.signingkey "${git_signingkey}"
