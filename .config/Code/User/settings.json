@@ -1,0 +1,72 @@
+////////////////////////////////////////////////////////////////////////////////
+// Location Docs: https://code.visualstudio.com/docs/configure/settings#_user-settingsjson-location
+// Location User: ~/.config/Code/User/settings.json (Linux; not deployed yet)
+// Location User macOS: ~/Library/Application Support/Code/User/settings.json
+// Location Repo: none (.vscode/settings.json configures this repo)
+// Location Check: mise dot status -v
+////////////////////////////////////////////////////////////////////////////////
+// Keys every machine shares. conf.d/vscode.macos.toml merges them into the live
+// file, where each machine keeps its own keys. VS Code never writes here, so
+// edit this file, then run `mise -C ~ dot apply`. Keep security.*, absolute paths
+// and anything a work machine may need to change out of it.
+{
+  // Hide UI
+  "breadcrumbs.enabled": false,
+  "chat.titleBar.openInAgentsWindow.enabled": false,
+  "chat.titleBar.signIn.enabled": false,
+  "window.commandCenter": false,
+  "workbench.activityBar.location": "hidden",
+  "workbench.browser.showInTitleBar": false,
+  "workbench.editor.editorActionsLocation": "hidden",
+  "workbench.editor.empty.hint": "hidden",
+  "workbench.editor.showTabs": "none",
+  "workbench.iconTheme": null,
+  "workbench.layoutControl.enabled": false,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "workbench.startupEditor": "none",
+  "workbench.statusBar.visible": false,
+  "workbench.tree.enableStickyScroll": false,
+  "extensions.ignoreRecommendations": true,
+  "terminal.integrated.initialHint": false,
+  "terminal.integrated.stickyScroll.enabled": false,
+
+  // Editor
+  "editor.fontSize": 14,
+  "editor.glyphMargin": false,
+  "editor.guides.bracketPairs": true,
+  "editor.insertSpaces": true,
+  "editor.lineNumbers": "off",
+  "editor.linkedEditing": true,
+  "editor.minimap.enabled": false,
+  "editor.renderWhitespace": "boundary",
+  "editor.rulers": [80, 100, 120],
+  "editor.stickyScroll.enabled": false,
+  "editor.suggestSelection": "recentlyUsedByPrefix",
+  "diffEditor.ignoreTrimWhitespace": false,
+
+  // Files
+  "explorer.excludeGitIgnore": true,
+  "explorer.sortOrder": "type",
+  "files.autoSave": "afterDelay",
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "files.trimTrailingWhitespace": true,
+  "git.autofetch": true,
+
+  // Extensions and schemas
+  "[yaml]": { "editor.defaultFormatter": "owenlamont.ryl" },
+  "claudeCode.preferredLocation": "panel",
+  "redhat.telemetry.enabled": false,
+  "json.schemaDownload.trustedDomains": {
+    "https://developer.microsoft.com/json-schemas/": true,
+    "https://docs.renovatebot.com": true,
+    "https://json-schema.org/": true,
+    "https://json.schemastore.org/": true,
+    "https://raw.githubusercontent.com/devcontainers/spec/": true,
+    "https://raw.githubusercontent.com/manaflow-ai/cmux/main/web/data/cmux.schema.json": true,
+    "https://raw.githubusercontent.com/microsoft/vscode/": true,
+    "https://schemastore.azurewebsites.net/": true,
+    "https://spec.openapis.org/": true,
+    "https://www.schemastore.org/": true
+  }
+}

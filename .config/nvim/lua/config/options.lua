@@ -10,5 +10,6 @@ vim.filetype.add({
   pattern = {
     [".*/%.vscode/.*%.json"] = "jsonc",
     [".*/cmux/cmux%.json"] = "jsonc",
+    [".*/Code/User/.*%.json"] = "jsonc",
   },
 })

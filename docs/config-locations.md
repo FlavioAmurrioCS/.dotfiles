@@ -24,6 +24,7 @@ the [config-dir] proposal. Checked on macOS on 2026-10-25.
 | worktrunk | `~/.config/worktrunk/config.toml` | `.config/wt.toml` (own schema) | Merges |
 | git   | `~/.config/git/config` (stub), `ignore` | No (`.git/config`) | Merges |
 | nvim  | `~/.config/nvim/` (directory)      | No (`exrc` only)   | User only        |
+| VS Code | `<config-dir>/Code/User/settings.json` | No (`.vscode/settings.json`) | Merges |
 | zsh   | `~/.zshenv` + `$ZDOTDIR/.z*`       | No project config  | Loads all found  |
 | bash  | `~/.bash_profile`, `~/.bashrc`     | No project config  | First found      |
 | sh    | `~/.profile`                       | No project config  | User only        |
@@ -65,6 +66,13 @@ Pattern: a directory with a main file and `conf.d/` fragments.
   list starts empty. `env = ["personal"]` adds the casks tagged
   `env = "personal"` in `bootstrap.toml`, and `mise -E personal bootstrap` adds
   them for one run.
+- **Per environment or OS:** the tracked `~/.config/mise/miserc.toml` sets
+  `env_conf_d = true`, so `conf.d/<name>.<env>.toml` loads only in that
+  environment, and `auto_env = true`, which counts the OS as one.
+  `conf.d/vscode.macos.toml` uses both. mise reads them too early for the
+  `mise dot apply` that first links the file, which would apply every fragment,
+  so `install.sh` also sets them as environment variables. On a machine set up
+  before this file existed, rerun `install.sh` rather than `mise dot apply`.
 - **Writes:** `mise use -g` and `mise settings set` write to
   `~/.config/mise/config.toml`. It stays untracked, for tools and settings on
   one machine.
@@ -444,6 +452,52 @@ Pattern: one symlink for a whole directory whose files are all tracked here.
 - **Docs:** [starting.txt `config`][nvim-config] and
   [`base-directories`][nvim-dirs].
 
+## VS Code
+
+Pattern: shared keys merged into an untracked file on each machine.
+
+- **User:** `~/Library/Application Support/Code/User/settings.json` on macOS,
+  `~/.config/Code/User/settings.json` on Linux. Other profiles have their own
+  under `profiles/<id>/` in the same folder.
+- **Project:** `.vscode/settings.json`, which overrides the user file key by
+  key. `.config/` isn't searched.
+- **Format:** JSON with comments and trailing commas, and no way to include
+  another file, so the stub pattern doesn't work.
+- **Self-writing:** the Settings editor and many menu toggles write here.
+  Through a symlink, VS Code would write a work machine's settings to this
+  repo.
+- **This repo:** `.config/Code/User/settings.json` holds the shared keys.
+  `conf.d/vscode.macos.toml` merges them into the live file on macOS
+  ([merge][mise-merge]). It leaves other keys and comments alone. Objects merge
+  key by key, but an array replaces the whole value. Desktop Linux would need a
+  `vscode.linux.toml` with the other path.
+- **Changing a shared key:** edit the repo's file, then run
+  `mise -C ~ dot apply`. Changed only in VS Code, the key shows as `differs` in
+  `mise dot status` and the next apply reverts it.
+- **Deleting a shared key:** `prune = true` removes it from the live file too,
+  unless its value there has changed. mise records the keys it wrote per config
+  file, and inside this repo it reads the entry as project config, with a
+  separate record. An apply there can miss a key, so use `-C ~`. Releases before
+  2026.12.19 ignore `prune` with a warning.
+- **Machine-only keys:** set them in VS Code as usual. Don't run `mise dot add`
+  on the live file, since it can copy them into this repo. mise refuses two
+  entries that give one key different values, so to let machines choose a
+  shared key's value, move it to a second source with `merge = "missing"`. That
+  only fills in a key the machine hasn't set.
+- **Settings Sync:** if it's on, turn off its Settings item with the
+  `Settings Sync: Configure` command. Otherwise it competes with mise and
+  copies one machine's keys to another.
+- **Not in `settings.json`:** VS Code keeps hidden UI items in
+  `globalStorage/state.vscdb`, an SQLite file with no documented format. Hide
+  these by hand once per machine, or sync the UI State item with Settings Sync:
+  - The Problems, Output, Debug Console and Ports tabs in the panel.
+  - The Outline and Timeline sections in Explorer.
+  - All four buttons in the Explorer folder header, from New File to Collapse.
+  - The focus, split and kill buttons in the terminal.
+  - The chat menu in the title bar.
+- **Check:** `mise dot status -v` lists the entry as `merge:shared`.
+- **Docs:** [settings.json location][vscode-docs].
+
 ## zsh
 
 Pattern: one file in `~` that points the rest at `~/.config/zsh`.
@@ -572,6 +626,8 @@ with a plain file. git's global config gets the same writes from
 [LazyVim starter]: https://github.com/LazyVim/starter/tree/803bc181d7c0d6d5eeba9274d9be49b287294d99
 [nvim-config]: https://github.com/neovim/neovim/blob/779c36969e31080503be2dfccbcc3f999e289606/runtime/doc/starting.txt?plain=1#L465-L472
 [nvim-dirs]: https://github.com/neovim/neovim/blob/779c36969e31080503be2dfccbcc3f999e289606/runtime/doc/starting.txt?plain=1#L1374-L1389
+[mise-merge]: https://mise.jdx.dev/dotfiles/edits.html#merge
+[vscode-docs]: https://code.visualstudio.com/docs/configure/settings#_user-settingsjson-location
 [zsh-docs]: https://github.com/zsh-users/zsh/blob/7e57394d42e20160158364929c7bf68f7969f72b/Doc/Zsh/files.yo#L4-L56
 [bash-docs]: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
 [vale-ai-tells]: https://github.com/tbhb/vale-ai-tells/tree/v1.37.0
