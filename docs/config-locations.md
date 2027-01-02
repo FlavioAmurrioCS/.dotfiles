@@ -69,10 +69,12 @@ Pattern: a directory with a main file and `conf.d/` fragments.
 - **Per environment or OS:** the tracked `~/.config/mise/miserc.toml` sets
   `env_conf_d = true`, so `conf.d/<name>.<env>.toml` loads only in that
   environment, and `auto_env = true`, which counts the OS as one.
-  `conf.d/vscode.macos.toml` uses both. mise reads them too early for the
-  `mise dot apply` that first links the file, which would apply every fragment,
-  so `install.sh` also sets them as environment variables. On a machine set up
-  before this file existed, rerun `install.sh` rather than `mise dot apply`.
+  `conf.d/vscode.macos.toml` uses both, and `conf.d/openshell.personal.toml`
+  uses the first, because `[tools]` and services ignore the `env` key that
+  packages accept. mise reads them too early for the `mise dot apply` that first
+  links the file, which would apply every fragment, so `install.sh` also sets
+  them as environment variables. On a machine set up before this file existed,
+  rerun `install.sh` rather than `mise dot apply`.
 - **Writes:** `mise use -g` and `mise settings set` write to
   `~/.config/mise/config.toml`. It stays untracked, for tools and settings on
   one machine.
