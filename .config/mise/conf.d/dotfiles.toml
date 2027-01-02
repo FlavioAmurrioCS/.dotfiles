@@ -17,6 +17,8 @@
 "~/.config/mise/conf.d/bootstrap.toml" = { source = "~/.dotfiles/.config/mise/conf.d/bootstrap.toml" }
 "~/.config/mise/conf.d/dotfiles.toml" = { source = "~/.dotfiles/.config/mise/conf.d/dotfiles.toml" }
 "~/.config/mise/conf.d/tools.toml" = { source = "~/.dotfiles/.config/mise/conf.d/tools.toml" }
+"~/.config/mise/conf.d/vscode.macos.toml" = { source = "~/.dotfiles/.config/mise/conf.d/vscode.macos.toml" }
+"~/.config/mise/miserc.toml" = { source = "~/.dotfiles/.config/mise/miserc.toml" }
 "~/.config/nvim" = { source = "~/.dotfiles/.config/nvim" }
 "~/.config/rex" = { source = "~/.dotfiles/.config/rex" }
 "~/.config/ruff/ruff.toml" = { source = "~/.dotfiles/.config/ruff/ruff.toml" }

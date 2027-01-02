@@ -106,6 +106,10 @@ elif [[ "$(cd "${HOME}/.dotfiles" 2>/dev/null && pwd -P)" != "$(cd "${DOTFILES}"
 fi
 DOTFILES="${HOME}/.dotfiles"
 
+# The same settings as .config/mise/miserc.toml, which the first apply links too
+# late for itself: without them it also applies conf.d files for another OS or env.
+export MISE_ENV_CONF_D=true MISE_AUTO_ENV=true
+
 mkdir -p "${HOME}/.config/mise/conf.d"
 mapping="${HOME}/.config/mise/conf.d/dotfiles.toml"
 if ((BACKUP)) && [[ -e "${mapping}" && ! -L "${mapping}" ]]; then backup "${mapping}"; fi

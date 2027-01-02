@@ -109,6 +109,11 @@ email, it prints the `git config --global` commands to set one.
   (`mode = "symlink-each"`), since that directory also holds mise, uv tools
   and other installs. Python scripts use a `uv run --script` shebang, and
   pre-commit runs ruff and ty on them.
+- VS Code's `settings.json` belongs to each machine. `mise dot apply` merges the
+  shared keys from
+  [`.config/Code/User/settings.json`](.config/Code/User/settings.json) into it
+  and leaves the rest alone. See
+  [VS Code](docs/config-locations.md#vs-code) for the parts to set by hand.
 - For a macOS-only link, add an entry with
   `variants = [{ os = "macos", target = "..." }]`. ryl and vale need one,
   because on macOS they ignore `~/.config` unless `XDG_CONFIG_HOME` is set.
@@ -139,3 +144,5 @@ directory belong to the repo.
 A second repository, such as a work one, has its own mapping file and links it
 to `~/.config/mise/conf.d/dotfiles-<name>.toml`. mise merges the entries from
 every file in `conf.d`, so each target must appear in only one repository.
+Merged files are the exception: a work repository can add its own keys to VS
+Code's `settings.json` under another ID, such as `.../settings.json/work`.

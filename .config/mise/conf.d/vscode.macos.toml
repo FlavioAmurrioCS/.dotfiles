@@ -1,0 +1,18 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+################################################################################
+# Location Docs: https://mise.jdx.dev/dotfiles/edits.html#merge
+# Location User: ~/.config/mise/conf.d/vscode.macos.toml
+# Location Repo: ./.config/mise/conf.d/vscode.macos.toml
+# Location Check: mise config ls && mise dot status -v
+################################################################################
+# Sets the shared keys in VS Code's settings.json and leaves the machine's own
+# keys alone. Here, not in dotfiles.toml, because merge entries can't pick a path
+# per OS: miserc.toml makes mise load *.macos.toml only on macOS.
+#
+# `prune` also removes a key from the live file once it's gone from the source,
+# unless its value has changed there. Apply with `mise -C ~ dot apply`: inside this
+# repo mise reads this file as project config, with its own record of the keys it
+# wrote, so it can miss some.
+
+[dotfiles]
+"~/Library/Application Support/Code/User/settings.json/shared" = { source = "~/.dotfiles/.config/Code/User/settings.json", merge = true, format = "jsonc", prune = true }
